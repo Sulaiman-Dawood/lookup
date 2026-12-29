@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LookUp</string>
+    <string name="process_text_lookup_label">LookUp</string>
+
+    <string name="tab_bookmarks">Saved</string>
+
+    <string name="search_placeholder">Search a word…</string>
+    <string name="lookup_query_row">Look up “%1$s”</string>
+    <string name="recent_lookups">Recent</string>
+    <string name="no_results_title">No entry found</string>
+    <string name="no_results_subtitle">Check your spelling or download an offline dictionary in Settings.</string>
+    <string name="did_you_mean">Closest matches</string>
+    <string name="open_in_app">Full entry</string>
+    <string name="copy">Copy</string>
+    <string name="translate">Translate</string>
+    <string name="translate_language_title">Translate language</string>
+    <string name="copied_to_clipboard">Copied</string>
+    <string name="bookmark">Save</string>
+    <string name="remove_bookmark">Remove</string>
+
+    <string name="clear_cache">Clear cache</string>
+    <string name="clear_cache_confirm_title">Clear cache?</string>
+    <string name="clear_cache_confirm_body">Cached online lookups will be removed. Downloaded dictionaries stay untouched.</string>
+    <string name="clear_history_confirm_title">Clear search history?</string>
+    <string name="clear_history_confirm_body">Recent lookups will be removed. Saved words stay untouched.</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="delete">Remove</string>
+    <string name="back">Back</string>
+
+    <string name="search_empty_hint">Search a word, or select text in another app and tap “Lookup”.</string>
+    <string name="bookmarks_empty_title">No saved words</string>
+    <string name="bookmarks_empty_subtitle">Save any word to revisit it later.</string>
+
+    <string name="offline_dictionaries_title">Offline dictionaries</string>
+    <string name="offline_dictionaries_count">%1$d installed</string>
+    <string name="available_section">Available</string>
+    <string name="languages_filter_placeholder">Filter…</string>
+    <string name="languages_installed_section">Installed</string>
+    <string name="download">Download</string>
+    <string name="installed">Installed</string>
+    <string name="import_custom_file">Import file</string>
+    <string name="words_count">%1$d words</string>
+    <string name="delete_pack_title">Remove dictionary?</string>
+    <string name="delete_pack_body">Remove “%1$s” from offline storage?</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_try_popup_title">Test popup</string>
+    <string name="settings_try_popup_desc">Long-press a word below.</string>
+    <string name="settings_try_popup_sample">Resilient algorithms empower ephemeral curiosity and serene clarity.</string>
+</resources>

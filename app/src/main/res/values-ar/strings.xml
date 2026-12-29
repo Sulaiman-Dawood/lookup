@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LookUp</string>
+    <string name="process_text_lookup_label">LookUp</string>
+
+    <string name="tab_bookmarks">المحفوظات</string>
+
+    <string name="search_placeholder">ابحث عن كلمة…</string>
+    <string name="lookup_query_row">البحث عن «%1$s»</string>
+    <string name="recent_lookups">الأخيرة</string>
+    <string name="no_results_title">لم يتم العثور على نتيجة</string>
+    <string name="no_results_subtitle">تحقق من التهجئة أو قم بتنزيل قاموس محلي من الإعدادات.</string>
+    <string name="did_you_mean">أقرب النتائج</string>
+    <string name="open_in_app">عرض كامل</string>
+    <string name="copy">نسخ</string>
+    <string name="translate">ترجمة</string>
+    <string name="translate_language_title">لغة الترجمة</string>
+    <string name="copied_to_clipboard">تم النسخ</string>
+    <string name="bookmark">حفظ</string>
+    <string name="remove_bookmark">إزالة</string>
+
+    <string name="clear_cache">مسح ذاكرة التخزين المؤقت</string>
+    <string name="clear_cache_confirm_title">مسح الذاكرة المؤقتة؟</string>
+    <string name="clear_cache_confirm_body">سيتم حذف الكلمات المخزّنة مؤقتًا دون التأثير على القواميس المحمّلة.</string>
+    <string name="clear_history_confirm_title">مسح سجل البحث؟</string>
+    <string name="clear_history_confirm_body">سيتم حذف عمليات البحث الأخيرة دون المساس بالكلمات المحفوظة.</string>
+    <string name="cancel">إلغاء</string>
+    <string name="clear">مسح</string>
+    <string name="delete">حذف</string>
+    <string name="back">رجوع</string>
+
+    <string name="search_empty_hint">ابحث عن أي كلمة أو حدّد نصًا في أي تطبيق واختر «Lookup».</string>
+    <string name="bookmarks_empty_title">لا توجد كلمات محفوظة</string>
+    <string name="bookmarks_empty_subtitle">احفظ أي كلمة للرجوع إليها لاحقًا.</string>
+
+    <string name="offline_dictionaries_title">القواميس المحلية</string>
+    <string name="offline_dictionaries_count">%1$d مثبّت</string>
+    <string name="available_section">متاحة</string>
+    <string name="languages_filter_placeholder">تصفية…</string>
+    <string name="languages_installed_section">مثبّتة</string>
+    <string name="download">تنزيل</string>
+    <string name="installed">مثبّت</string>
+    <string name="import_custom_file">استيراد ملف</string>
+    <string name="words_count">%1$d كلمة</string>
+    <string name="delete_pack_title">حذف القاموس؟</string>
+    <string name="delete_pack_body">هل تريد حذف «%1$s» من التخزين المحلي؟</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_try_popup_title">جرّب النافذة المنبثقة</string>
+    <string name="settings_try_popup_desc">اضغط مطولًا على كلمة بالأسفل.</string>
+    <string name="settings_try_popup_sample">Resilient algorithms empower ephemeral curiosity and serene clarity.</string>
+</resources>
