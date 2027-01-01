@@ -16,6 +16,12 @@ interface DictionaryPackDao {
     @Query("SELECT * FROM dictionary_packs WHERE id = :packId LIMIT 1")
     suspend fun getPack(packId: String): DictionaryPackEntity?
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(pack: DictionaryPackEntity)
+
+    @Query("UPDATE dictionary_packs SET entry_count = :entryCount, installed_at = :installedAt WHERE id = :packId")
+    suspend fun updateEntryCount(packId: String, entryCount: Int, installedAt: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(pack: DictionaryPackEntity)
 

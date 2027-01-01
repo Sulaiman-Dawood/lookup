@@ -241,12 +241,10 @@ fun PopupLookupSheet(
                                     // Horizontal gesture (e.g. scrolling action buttons)
                                     decidedNotDrawer = true
                                 } else if (distY > touchSlop) {
-                                    val isExpanded = currentOffsetY <= expandedOffset + 2f
                                     val listAtTop = listState.firstVisibleItemIndex == 0 &&
                                         listState.firstVisibleItemScrollOffset == 0
                                     val shouldDragDrawer = when {
                                         inHeader -> true
-                                        !isExpanded -> true
                                         totalDy > 0f && listAtTop -> true
                                         else -> false
                                     }
@@ -431,6 +429,9 @@ fun PopupLookupSheet(
                         state.result != null && state.result.entries.isNotEmpty() -> {
                             val result = state.result
                             val head = result.entries.first()
+                            val offscreenBottomDp = with(density) {
+                                (currentOffsetY - expandedOffset).coerceAtLeast(0f).toDp()
+                            }
 
                             LazyColumn(
                                 state = listState,
@@ -441,7 +442,7 @@ fun PopupLookupSheet(
                                     start = 20.dp,
                                     end = 20.dp,
                                     top = 12.dp,
-                                    bottom = 24.dp
+                                    bottom = 24.dp + offscreenBottomDp
                                 ),
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
@@ -517,11 +518,15 @@ fun PopupLookupSheet(
                         else -> {
                             val sanitized = state.result?.sanitizedQuery.orEmpty().ifBlank { state.rawQuery }
                             val suggestions = state.result?.suggestions.orEmpty()
+                            val offscreenBottomDp = with(density) {
+                                (currentOffsetY - expandedOffset).coerceAtLeast(0f).toDp()
+                            }
                             NotFoundPopupContent(
                                 query = sanitized,
                                 suggestions = suggestions,
                                 state = state,
                                 listState = listState,
+                                extraBottomPadding = offscreenBottomDp,
                                 onPronounce = onPronounce,
                                 onTranslate = onTranslate,
                                 onSelectSuggestion = onSelectWord,
@@ -541,6 +546,7 @@ private fun NotFoundPopupContent(
     suggestions: List<DictionaryEntry>,
     state: PopupUiState,
     listState: androidx.compose.foundation.lazy.LazyListState,
+    extraBottomPadding: androidx.compose.ui.unit.Dp,
     onPronounce: () -> Unit,
     onTranslate: () -> Unit,
     onSelectSuggestion: (String) -> Unit,
@@ -549,7 +555,12 @@ private fun NotFoundPopupContent(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = 12.dp,
+            bottom = 24.dp + extraBottomPadding
+        ),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "not_found_header") {

@@ -41,7 +41,8 @@ import java.util.UUID
 import kotlin.coroutines.coroutineContext
 
 sealed interface DownloadStage {
-    data class DownloadingAndIndexing(val indexedEntries: Int) : DownloadStage
+    data class Downloading(val percent: Int) : DownloadStage
+    data class Indexing(val indexedEntries: Int) : DownloadStage
     data object OptimizingIndex : DownloadStage
 }
 
@@ -321,19 +322,28 @@ class DictionaryRepository(
             val packId = WiktionaryOnlineService.WIKTIONARY_CACHE_PACK_ID
             val wordsToReplace = entries.map { it.normalizedWord }.distinct()
             database.withTransaction {
+                val now = System.currentTimeMillis()
                 val existingPack = packDao.getPack(packId)
-                packDao.upsert(
-                    DictionaryPackEntity(
-                        id = packId,
-                        name = "Wiktionary Cache",
-                        description = "Automatically saved from online Wiktionary lookups",
-                        sourceFormat = "Wiktionary",
-                        entryCount = (existingPack?.entryCount ?: 0) + entries.size,
-                        isBuiltIn = true,
-                        isEnabled = true,
-                        installedAt = existingPack?.installedAt ?: System.currentTimeMillis()
+                if (existingPack == null) {
+                    packDao.insertIgnore(
+                        DictionaryPackEntity(
+                            id = packId,
+                            name = "Wiktionary Cache",
+                            description = "Automatically saved from online Wiktionary lookups",
+                            sourceFormat = "Wiktionary",
+                            entryCount = entries.size,
+                            isBuiltIn = true,
+                            isEnabled = true,
+                            installedAt = now
+                        )
                     )
-                )
+                } else {
+                    packDao.updateEntryCount(
+                        packId = packId,
+                        entryCount = existingPack.entryCount + entries.size,
+                        installedAt = now
+                    )
+                }
                 dictionaryDao.deleteByPackAndWords(packId, wordsToReplace)
                 val entities = entries.map { e ->
                     DictionaryEntryEntity(
@@ -446,6 +456,10 @@ class DictionaryRepository(
             }
         } finally {
             FtsIndexHelper.resumeTriggersAndRebuild(writableDb)
+            runCatching {
+                writableDb.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+                writableDb.execSQL("VACUUM")
+            }
         }
     }
 
@@ -464,34 +478,70 @@ class DictionaryRepository(
             }
         } finally {
             FtsIndexHelper.resumeTriggersAndRebuild(writableDb)
+            runCatching {
+                writableDb.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+                writableDb.execSQL("VACUUM")
+            }
         }
     }
 
     /**
-     * Streams a reader.dict `dicthtml-*-*.zip` Wiktionary archive (with etymology,
-     * inflected forms, and variants) directly into Room + FTS5.
+     * Downloads a reader.dict `dicthtml-*-*.zip` archive to local cache first (avoiding
+     * HTTP socket timeouts during indexing), then streams from disk into chunked SQLite
+     * transactions with compact searchText to keep storage lean and FTS rebuild fast.
      */
     suspend fun downloadReaderDictPack(
         pack: ReaderDictPack,
         onStage: (DownloadStage) -> Unit
     ): ImportResult = withContext(Dispatchers.IO) {
+        val tempZip = java.io.File(context.cacheDir, "reader_dict_${pack.id}.zip")
         var connection: HttpURLConnection? = null
         try {
-            onStage(DownloadStage.DownloadingAndIndexing(0))
+            // Phase 1: Download archive to local cache at full network speed
+            onStage(DownloadStage.Downloading(0))
             val conn = (URL(pack.downloadUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15_000
-                readTimeout = 30_000
+                connectTimeout = 20_000
+                readTimeout = 45_000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "LookUpDictionaryApp/1.0")
+                setRequestProperty("User-Agent", "LookUpDictionaryApp/1.1")
             }
             connection = conn
             if (conn.responseCode != HttpURLConnection.HTTP_OK) {
                 error("Download failed (HTTP ${conn.responseCode})")
             }
 
+            val totalBytes = conn.contentLengthLong
+            var downloadedBytes = 0L
+            var lastPercent = -1
+            val buffer = ByteArray(64 * 1024)
+
+            conn.inputStream.use { input ->
+                java.io.FileOutputStream(tempZip).use { output ->
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        downloadedBytes += read
+                        if (totalBytes > 0) {
+                            val pct = ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                            if (pct != lastPercent) {
+                                lastPercent = pct
+                                onStage(DownloadStage.Downloading(pct))
+                            }
+                        }
+                    }
+                }
+            }
+            conn.disconnect()
+            connection = null
+
+            // Phase 2: Stream-parse from local disk in independent per-batch transactions
+            onStage(DownloadStage.Indexing(0))
             val writableDb = database.openHelper.writableDatabase
             FtsIndexHelper.pauseTriggersForBulkImport(writableDb)
             var totalInserted = 0
+            var succeeded = false
             try {
                 database.withTransaction {
                     dictionaryDao.deleteByPack(pack.id)
@@ -507,40 +557,50 @@ class DictionaryRepository(
                             installedAt = System.currentTimeMillis()
                         )
                     )
+                }
 
+                java.io.FileInputStream(tempZip).use { fileStream ->
                     readerDictImporter.streamParseZip(
-                        zipStream = conn.inputStream,
-                        batchSize = 2000,
+                        zipStream = fileStream,
+                        batchSize = 4000,
                         onProgressEntries = { count ->
-                            onStage(DownloadStage.DownloadingAndIndexing(count))
+                            onStage(DownloadStage.Indexing(count))
                         }
                     ) { rawBatch ->
                         coroutineContext.ensureActive()
-                        val entities = rawBatch.mapNotNull { it.toEntity(pack.id) }
+                        val entities = rawBatch.mapNotNull { it.toEntity(pack.id, compactSearchText = true) }
                         if (entities.isNotEmpty()) {
-                            dictionaryDao.insertAll(entities)
+                            database.withTransaction {
+                                dictionaryDao.insertAll(entities)
+                            }
                             totalInserted += entities.size
                         }
                     }
+                }
 
-                    require(totalInserted > 0) { "No entries decoded from archive" }
+                require(totalInserted > 0) { "No entries decoded from archive" }
 
-                    packDao.upsert(
-                        DictionaryPackEntity(
-                            id = pack.id,
-                            name = pack.languageName,
-                            description = "",
-                            sourceFormat = "reader.dict",
-                            entryCount = totalInserted,
-                            isBuiltIn = false,
-                            isEnabled = true,
-                            installedAt = System.currentTimeMillis()
-                        )
+                database.withTransaction {
+                    packDao.updateEntryCount(
+                        packId = pack.id,
+                        entryCount = totalInserted,
+                        installedAt = System.currentTimeMillis()
                     )
                 }
+                succeeded = true
                 onStage(DownloadStage.OptimizingIndex)
             } finally {
+                if (!succeeded) {
+                    runCatching {
+                        database.withTransaction {
+                            packDao.deleteUserPack(pack.id)
+                        }
+                    }
+                }
                 FtsIndexHelper.resumeTriggersAndRebuild(writableDb)
+                runCatching {
+                    writableDb.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+                }
             }
             memoryCache.evictAll()
 
@@ -554,6 +614,7 @@ class DictionaryRepository(
             ImportResult.Error(t.message ?: "Download failed. Check your connection and try again.")
         } finally {
             connection?.disconnect()
+            runCatching { if (tempZip.exists()) tempZip.delete() }
         }
     }
 
@@ -600,9 +661,18 @@ class DictionaryRepository(
         }
     }
 
-    private fun RawImportedEntry.toEntity(packId: String): DictionaryEntryEntity? {
+    private fun RawImportedEntry.toEntity(
+        packId: String,
+        compactSearchText: Boolean = false
+    ): DictionaryEntryEntity? {
         val normalized = TextSanitizer.normalizeForIndex(word)
         if (normalized.isEmpty()) return null
+        val rawSearch = if (compactSearchText) {
+            // Keep FTS5 index lean for huge reader.dict packs (index variants/synonyms, not full definitions)
+            synonyms.joinToString(" ").take(120)
+        } else {
+            DictionaryCodec.buildSearchText(definitions, synonyms)
+        }
         return DictionaryEntryEntity(
             packId = packId,
             word = word,
@@ -612,9 +682,7 @@ class DictionaryRepository(
             definitionsJson = DictionaryCodec.encodeDefinitions(definitions),
             examplesJson = DictionaryCodec.encodeExamples(examples),
             synonymsJson = DictionaryCodec.encodeSynonyms(synonyms),
-            searchText = TextSanitizer.normalizeArabic(
-                DictionaryCodec.buildSearchText(definitions, synonyms)
-            )
+            searchText = TextSanitizer.normalizeArabic(rawSearch)
         )
     }
 

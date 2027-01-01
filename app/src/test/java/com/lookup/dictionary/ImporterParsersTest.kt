@@ -70,7 +70,7 @@ class ImporterParsersTest {
         val packs = ReaderDictCatalog.packs
         assertTrue("Catalog should include reader.dict packs", packs.size >= 10)
         assertEquals(packs.size, packs.map { it.id }.toSet().size)
-        assertTrue(packs.any { it.id == "rd_en" && it.approxSize == "67.7 MB" })
+        assertTrue(packs.any { it.id == "rd_en" && it.approxSize == "67.8 MB" })
         assertTrue(packs.all {
             it.downloadUrl.startsWith("https://www.reader-dict.com/file/") &&
                 !it.downloadUrl.contains("noetym")

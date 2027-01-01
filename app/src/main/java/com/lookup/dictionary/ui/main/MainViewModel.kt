@@ -507,11 +507,14 @@ class MainViewModel(
         viewModelScope.launch {
             val result = repository.downloadReaderDictPack(pack) { stage ->
                 val text = when (stage) {
-                    is DownloadStage.DownloadingAndIndexing -> {
+                    is DownloadStage.Downloading -> {
+                        if (stage.percent > 0) "Downloading (${stage.percent}%)…" else "Downloading…"
+                    }
+                    is DownloadStage.Indexing -> {
                         if (stage.indexedEntries > 0) {
-                            "Downloading & indexing (${stage.indexedEntries} words)…"
+                            "Indexing (${stage.indexedEntries} words)…"
                         } else {
-                            "Downloading…"
+                            "Indexing…"
                         }
                     }
                     DownloadStage.OptimizingIndex -> "Finishing offline index…"
