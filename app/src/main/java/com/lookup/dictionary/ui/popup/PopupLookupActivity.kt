@@ -30,7 +30,8 @@ class PopupLookupActivity : ComponentActivity() {
         PopupLookupViewModel.Factory(
             repository = appContainer.repository,
             preferencesStore = appContainer.preferencesStore,
-            translationService = appContainer.translationService
+            translationService = appContainer.translationService,
+            enrichmentService = appContainer.wordEnrichmentService
         )
     }
 
@@ -55,8 +56,16 @@ class PopupLookupActivity : ComponentActivity() {
             LookUpTheme(themeMode = themeMode) {
                 PopupLookupSheet(
                     state = state,
-                    onSelectWord = { word -> viewModel.lookup(word) },
+                    onSelectWord = { word -> viewModel.lookup(word, pushCurrentToStack = true) },
+                    onBackWord = { viewModel.goBack() },
+                    onPronounce = {
+                        val word = state.result?.entries?.firstOrNull()?.word
+                            ?: state.result?.sanitizedQuery
+                            ?: state.rawQuery
+                        appContainer.pronunciationPlayer.speak(word, state.audioUrl)
+                    },
                     onTranslate = { viewModel.translateCurrentWord() },
+                    onThesaurus = { viewModel.toggleThesaurus() },
                     onToggleBookmark = { viewModel.toggleBookmark() },
                     onCopy = { copyEntryToClipboard() },
                     onOpenInApp = { word -> openFullEntryInMainApp(word) },
@@ -75,10 +84,6 @@ class PopupLookupActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * Reads `EXTRA_TEXT` (Android 10+ ACTION_DEFINE) or `EXTRA_PROCESS_TEXT` as CharSequence
-     * so Spannable text from Chrome, WebViews, PDF viewers, and editors is never dropped.
-     */
     private fun extractQueryText(intent: Intent?): String {
         if (intent == null) return ""
         val defineText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
@@ -109,8 +114,14 @@ class PopupLookupActivity : ComponentActivity() {
     }
 
     private fun dismissOverlay() {
+        appContainer.pronunciationPlayer.stop()
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
+    }
+
+    override fun onDestroy() {
+        appContainer.pronunciationPlayer.stop()
+        super.onDestroy()
     }
 }

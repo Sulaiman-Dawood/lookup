@@ -1,5 +1,8 @@
 package com.lookup.dictionary.domain.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class DictionaryPack(
     val id: String,
     val name: String,

@@ -348,6 +348,55 @@ object AppIcons {
         }
     }
 
+    val VolumeUp: ImageVector by lazy {
+        icon("VolumeUp") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(11f, 5f)
+                lineTo(6f, 9f)
+                horizontalLineTo(2f)
+                verticalLineTo(15f)
+                horizontalLineTo(6f)
+                lineTo(11f, 19f)
+                close()
+                moveTo(15.5f, 8.5f)
+                curveTo(16.8f, 9.8f, 16.8f, 14.2f, 15.5f, 15.5f)
+                moveTo(18.5f, 5.5f)
+                curveTo(21.5f, 8.5f, 21.5f, 15.5f, 18.5f, 18.5f)
+            }
+        }
+    }
+
+    val Thesaurus: ImageVector by lazy {
+        icon("Thesaurus") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(4f, 19.5f)
+                verticalLineTo(6.5f)
+                curveTo(4f, 5.1f, 5.1f, 4f, 6.5f, 4f)
+                horizontalLineTo(12f)
+                verticalLineTo(20f)
+                horizontalLineTo(6.5f)
+                curveTo(5.1f, 20f, 4f, 19.5f, 4f, 19.5f)
+                moveTo(20f, 19.5f)
+                verticalLineTo(6.5f)
+                curveTo(20f, 5.1f, 18.9f, 4f, 17.5f, 4f)
+                horizontalLineTo(12f)
+                verticalLineTo(20f)
+                horizontalLineTo(17.5f)
+                curveTo(18.9f, 20f, 20f, 19.5f, 20f, 19.5f)
+            }
+        }
+    }
+
     private inline fun icon(
         name: String,
         block: ImageVector.Builder.() -> Unit

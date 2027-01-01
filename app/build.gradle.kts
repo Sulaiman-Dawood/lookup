@@ -10,7 +10,8 @@ plugins {
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) {
-        keystorePropsFile.inputStream().use { load(it) }
+        val cleaned = keystorePropsFile.readText(Charsets.UTF_8).removePrefix("\uFEFF")
+        cleaned.reader().use { load(it) }
     }
 }
 
@@ -22,8 +23,8 @@ android {
         applicationId = "com.lookup.dictionary"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -33,9 +34,12 @@ android {
 
     signingConfigs {
         val storePath = keystoreProps.getProperty("storeFile") ?: System.getenv("RELEASE_STORE_FILE")
-        if (!storePath.isNullOrBlank() && file(storePath).exists()) {
+        val resolvedStoreFile = storePath?.takeIf { it.isNotBlank() }?.let { path ->
+            file(path).takeIf { it.exists() } ?: rootProject.file(path).takeIf { it.exists() }
+        }
+        if (resolvedStoreFile != null) {
             create("release") {
-                storeFile = file(storePath)
+                storeFile = resolvedStoreFile
                 storePassword = keystoreProps.getProperty("storePassword") ?: System.getenv("RELEASE_STORE_PASSWORD")
                 keyAlias = keystoreProps.getProperty("keyAlias") ?: System.getenv("RELEASE_KEY_ALIAS")
                 keyPassword = keystoreProps.getProperty("keyPassword") ?: System.getenv("RELEASE_KEY_PASSWORD")

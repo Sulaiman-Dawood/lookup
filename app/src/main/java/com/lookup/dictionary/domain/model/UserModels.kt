@@ -1,5 +1,8 @@
 package com.lookup.dictionary.domain.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class HistoryItem(
     val normalizedWord: String,
     val displayWord: String,
@@ -9,6 +12,7 @@ data class HistoryItem(
     val lookupCount: Int
 )
 
+@Immutable
 data class BookmarkItem(
     val normalizedWord: String,
     val displayWord: String,

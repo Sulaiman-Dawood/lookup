@@ -14,6 +14,11 @@
     <string name="open_in_app">Full entry</string>
     <string name="copy">Copy</string>
     <string name="translate">Translate</string>
+    <string name="thesaurus">Thesaurus</string>
+    <string name="pronounce">Pronounce</string>
+    <string name="synonyms">Synonyms</string>
+    <string name="antonyms">Antonyms</string>
+    <string name="no_thesaurus_results">No synonyms or antonyms found</string>
     <string name="translate_language_title">Translate language</string>
     <string name="copied_to_clipboard">Copied</string>
     <string name="bookmark">Save</string>
@@ -53,4 +58,18 @@
     <string name="settings_try_popup_title">Test popup</string>
     <string name="settings_try_popup_desc">Long-press a word below.</string>
     <string name="settings_try_popup_sample">Resilient algorithms empower ephemeral curiosity and serene clarity.</string>
+
+    <string name="updates_section">Updates</string>
+    <string name="auto_update_title">Auto-check for updates</string>
+    <string name="auto_update_subtitle">Automatically check GitHub releases on launch</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="checking_for_updates">Checking for updates…</string>
+    <string name="current_version_label">Version %1$s</string>
+    <string name="up_to_date">You’re up to date (v%1$s)</string>
+    <string name="update_available_title">Update available (%1$s)</string>
+    <string name="update_available_default_body">A new version of LookUp is ready to download and install from GitHub.</string>
+    <string name="update_now">Update now</string>
+    <string name="later">Later</string>
+    <string name="downloading_update">Downloading update… %1$d%%</string>
+    <string name="allow_install_permission">Allow “Install unknown apps” for LookUp, then tap Update again.</string>
 </resources>

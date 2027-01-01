@@ -3,16 +3,21 @@ package com.lookup.dictionary.ui.main
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lookup.dictionary.LookUpApplication
 import com.lookup.dictionary.R
+import com.lookup.dictionary.domain.model.ThemeMode
 import com.lookup.dictionary.ui.theme.LookUpTheme
 
 class MainActivity : ComponentActivity() {
@@ -23,7 +28,9 @@ class MainActivity : ComponentActivity() {
         MainViewModel.Factory(
             repository = appContainer.repository,
             preferencesStore = appContainer.preferencesStore,
-            translationService = appContainer.translationService
+            translationService = appContainer.translationService,
+            enrichmentService = appContainer.wordEnrichmentService,
+            appUpdateService = appContainer.appUpdateService
         )
     }
 
@@ -34,10 +41,29 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by appContainer.preferencesStore.themeMode.collectAsStateWithLifecycle()
+            val systemDark = isSystemInDarkTheme()
+            val useDark = when (themeMode) {
+                ThemeMode.SYSTEM -> systemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+
+            LaunchedEffect(useDark) {
+                val barStyle = if (useDark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            }
+
             LookUpTheme(themeMode = themeMode) {
                 MainApp(
                     viewModel = viewModel,
-                    onCopyText = { text -> copyToClipboard(text) }
+                    onCopyText = { text -> copyToClipboard(text) },
+                    onPronounce = { word, audioUrl ->
+                        appContainer.pronunciationPlayer.speak(word, audioUrl)
+                    }
                 )
             }
         }

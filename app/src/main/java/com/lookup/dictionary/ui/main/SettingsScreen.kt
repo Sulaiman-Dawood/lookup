@@ -15,15 +15,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -33,10 +36,12 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import com.lookup.dictionary.BuildConfig
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,10 +65,14 @@ fun SettingsScreen(
     themeMode: ThemeMode,
     translateLangCode: String,
     installedPacksCount: Int,
+    autoUpdateEnabled: Boolean,
+    updateUiState: AppUpdateUiState,
     onBack: () -> Unit,
     onOpenOfflineDictionaries: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onTranslateLangChange: (String) -> Unit,
+    onAutoUpdateChange: (Boolean) -> Unit,
+    onCheckForUpdates: () -> Unit,
     onClearCache: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -194,6 +203,92 @@ fun SettingsScreen(
                     )
                 },
                 headlineContent = { Text(stringResource(R.string.clear_cache)) }
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            // Updates section (GitHub Releases auto-update + manual check)
+            Text(
+                text = stringResource(R.string.updates_section),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
+            )
+
+            ListItem(
+                modifier = Modifier.clickable { onAutoUpdateChange(!autoUpdateEnabled) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                headlineContent = { Text(stringResource(R.string.auto_update_title)) },
+                supportingContent = {
+                    Text(
+                        text = stringResource(R.string.auto_update_subtitle),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                trailingContent = {
+                    Switch(
+                        checked = autoUpdateEnabled,
+                        onCheckedChange = onAutoUpdateChange
+                    )
+                }
+            )
+
+            ListItem(
+                modifier = Modifier.clickable(enabled = !updateUiState.isChecking && !updateUiState.isDownloading) {
+                    onCheckForUpdates()
+                },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leadingContent = {
+                    if (updateUiState.isChecking) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            imageVector = AppIcons.Download,
+                            contentDescription = null,
+                            tint = if (updateUiState.availableRelease != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                },
+                headlineContent = { Text(stringResource(R.string.check_for_updates)) },
+                supportingContent = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val subtitle = when {
+                            updateUiState.isChecking -> stringResource(R.string.checking_for_updates)
+                            updateUiState.isDownloading -> stringResource(
+                                R.string.downloading_update,
+                                (updateUiState.downloadProgress * 100).toInt()
+                            )
+                            !updateUiState.statusMessage.isNullOrBlank() -> updateUiState.statusMessage
+                            else -> stringResource(R.string.current_version_label, BuildConfig.VERSION_NAME)
+                        }
+                        Text(
+                            text = subtitle,
+                            color = if (updateUiState.isError) {
+                                MaterialTheme.colorScheme.error
+                            } else if (updateUiState.availableRelease != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                        if (updateUiState.isDownloading) {
+                            LinearProgressIndicator(
+                                progress = { updateUiState.downloadProgress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
             )
 
             HorizontalDivider(

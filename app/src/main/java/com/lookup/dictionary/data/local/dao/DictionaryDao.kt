@@ -64,4 +64,7 @@ interface DictionaryDao {
 
     @Query("DELETE FROM dictionary_entries WHERE pack_id = :packId")
     suspend fun deleteByPack(packId: String)
+
+    @Query("DELETE FROM dictionary_entries WHERE pack_id = :packId AND normalized_word IN (:normalizedWords)")
+    suspend fun deleteByPackAndWords(packId: String, normalizedWords: List<String>)
 }

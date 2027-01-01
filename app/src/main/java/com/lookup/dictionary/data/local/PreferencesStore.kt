@@ -19,6 +19,9 @@ class PreferencesStore(context: Context) {
     private val _translateLang = MutableStateFlow(prefs.getString(KEY_TRANSLATE_LANG, "ar") ?: "ar")
     val translateLang: StateFlow<String> = _translateLang.asStateFlow()
 
+    private val _autoUpdateEnabled = MutableStateFlow(prefs.getBoolean(KEY_AUTO_UPDATE, true))
+    val autoUpdateEnabled: StateFlow<Boolean> = _autoUpdateEnabled.asStateFlow()
+
     fun setThemeMode(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
         _themeMode.value = mode
@@ -27,6 +30,17 @@ class PreferencesStore(context: Context) {
     fun setTranslateLang(code: String) {
         prefs.edit().putString(KEY_TRANSLATE_LANG, code).apply()
         _translateLang.value = code
+    }
+
+    fun setAutoUpdateEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
+        _autoUpdateEnabled.value = enabled
+    }
+
+    fun getLastUpdateCheckMs(): Long = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+
+    fun setLastUpdateCheckMs(timestampMs: Long) {
+        prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, timestampMs).apply()
     }
 
     private fun readThemeMode(): ThemeMode {
@@ -39,5 +53,7 @@ class PreferencesStore(context: Context) {
         private const val PREFS_NAME = "lookup_prefs"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_TRANSLATE_LANG = "translate_lang"
+        private const val KEY_AUTO_UPDATE = "auto_update_enabled"
+        private const val KEY_LAST_UPDATE_CHECK = "last_update_check_ms"
     }
 }

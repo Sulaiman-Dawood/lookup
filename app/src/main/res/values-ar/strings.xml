@@ -14,6 +14,11 @@
     <string name="open_in_app">عرض كامل</string>
     <string name="copy">نسخ</string>
     <string name="translate">ترجمة</string>
+    <string name="thesaurus">المرادفات</string>
+    <string name="pronounce">نطق</string>
+    <string name="synonyms">مرادفات</string>
+    <string name="antonyms">أضداد</string>
+    <string name="no_thesaurus_results">لم يتم العثور على مرادفات أو أضداد</string>
     <string name="translate_language_title">لغة الترجمة</string>
     <string name="copied_to_clipboard">تم النسخ</string>
     <string name="bookmark">حفظ</string>
@@ -53,4 +58,18 @@
     <string name="settings_try_popup_title">جرّب النافذة المنبثقة</string>
     <string name="settings_try_popup_desc">اضغط مطولًا على كلمة بالأسفل.</string>
     <string name="settings_try_popup_sample">Resilient algorithms empower ephemeral curiosity and serene clarity.</string>
+
+    <string name="updates_section">التحديثات</string>
+    <string name="auto_update_title">التحقق التلقائي من التحديثات</string>
+    <string name="auto_update_subtitle">البحث تلقائيًا عن إصدارات GitHub عند فتح التطبيق</string>
+    <string name="check_for_updates">التحقق من التحديثات</string>
+    <string name="checking_for_updates">جاري التحقق من التحديثات…</string>
+    <string name="current_version_label">الإصدار %1$s</string>
+    <string name="up_to_date">أنت على أحدث إصدار (v%1$s)</string>
+    <string name="update_available_title">يتوفر تحديث (%1$s)</string>
+    <string name="update_available_default_body">يتوفر إصدار جديد من LookUp للتنزيل والتثبيت من GitHub.</string>
+    <string name="update_now">تحديث الآن</string>
+    <string name="later">لاحقًا</string>
+    <string name="downloading_update">جاري تنزيل التحديث… %1$d%%</string>
+    <string name="allow_install_permission">اسمح بتثبيت التطبيقات غير المعروفة لـ LookUp ثم اضغط تحديث مجددًا.</string>
 </resources>
